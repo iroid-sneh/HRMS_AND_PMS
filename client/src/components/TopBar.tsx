@@ -1,76 +1,70 @@
+'use client';
 import React, { useState } from 'react';
-import { Search, Bell, Link as LinkIcon } from 'lucide-react';
-import { NotificationHub } from './NotificationHub';
-import { Notification } from '../types';
-interface TopBarProps {
-  notifications: Notification[];
-  onMarkAllRead: () => void;
+import { Search, Bell, ChevronDown, Settings, HelpCircle } from 'lucide-react';
+
+interface TopbarProps {
+  sidebarCollapsed: boolean;
 }
-export function TopBar({ notifications, onMarkAllRead }: TopBarProps) {
-  const [isNotifOpen, setIsNotifOpen] = useState(false);
-  const unreadCount = notifications.filter((n) => !n.read).length;
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(window.location.origin + '/self-service');
-    // In a real app, show a toast here
-    alert('Onboarding link copied to clipboard!');
-  };
+
+export default function Topbar({ sidebarCollapsed }: TopbarProps) {
+  const [searchVal, setSearchVal] = useState('');
+
   return (
-    <header className="h-20 bg-white/80 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-30 px-8 flex items-center justify-between">
-      <div className="flex-1 max-w-md">
-        <div className="relative group">
-          <Search className="w-5 h-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2 group-focus-within:text-primary transition-colors" />
-          <input
-            type="text"
-            placeholder="Search employees, documents..."
-            className="w-full bg-gray-50/50 border border-gray-100 rounded-2xl pl-12 pr-4 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-primary/10 focus:border-primary/30 transition-all outline-none" />
-          
-        </div>
+    <header
+      className={`fixed top-0 right-0 h-16 bg-white border-b border-gray-100 flex items-center px-6 gap-4 z-30 transition-all duration-300 ${
+        sidebarCollapsed ? 'left-16' : 'left-60'
+      }`}
+    >
+      {/* Search */}
+      <div className="flex-1 max-w-md relative">
+        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+        <input
+          type="text"
+          placeholder="Search employees, projects, milestones… (⌘K)"
+          value={searchVal}
+          onChange={(e) => setSearchVal(e.target.value)}
+          className="w-full pl-9 pr-4 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition-all"
+        />
       </div>
 
-      <div className="flex items-center gap-6">
-        <button
-          onClick={handleCopyLink}
-          className="hidden md:flex items-center gap-2 apple-btn-secondary text-sm">
-          
-          <LinkIcon className="w-4 h-4" />
-          Generate Onboarding Link
+      <div className="flex items-center gap-2 ml-auto">
+        {/* Company */}
+        <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-200 bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors">
+          <div className="w-5 h-5 rounded bg-blue-600 flex items-center justify-center">
+            <span className="text-white text-[9px] font-bold">iR</span>
+          </div>
+          <span className="text-xs font-medium text-gray-700">iRoid Solutions</span>
+          <ChevronDown size={12} className="text-gray-400" />
+        </div>
+
+        {/* Notifications */}
+        <button className="relative w-9 h-9 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors">
+          <Bell size={18} />
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
         </button>
 
-        <div className="relative">
-          <button
-            onClick={() => setIsNotifOpen(!isNotifOpen)}
-            className="p-2.5 rounded-xl hover:bg-gray-50 text-gray-600 transition-colors relative">
-            
-            <Bell className="w-5 h-5" />
-            {unreadCount > 0 &&
-            <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white" />
-            }
-          </button>
+        {/* Settings */}
+        <button className="w-9 h-9 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors">
+          <Settings size={18} />
+        </button>
 
-          <NotificationHub
-            isOpen={isNotifOpen}
-            onClose={() => setIsNotifOpen(false)}
-            notifications={notifications}
-            onMarkAllRead={onMarkAllRead} />
-          
-        </div>
+        {/* Help */}
+        <button className="w-9 h-9 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors">
+          <HelpCircle size={18} />
+        </button>
 
-        <div className="h-8 w-px bg-gray-200"></div>
-
-        <div className="flex items-center gap-3 cursor-pointer group">
-          <div className="text-right hidden sm:block">
-            <p className="text-sm font-semibold text-primary leading-tight">
-              Admin User
-            </p>
-            <p className="text-xs text-text-muted">Super Admin</p>
+        {/* Avatar */}
+        <div className="flex items-center gap-2.5 pl-2 border-l border-gray-200 cursor-pointer">
+          <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+            <span className="text-white text-xs font-semibold">RK</span>
           </div>
-          <img
-            src="https://i.pravatar.cc/150?u=admin"
-            alt="Admin"
-            className="w-10 h-10 rounded-xl object-cover border border-gray-100 shadow-sm group-hover:shadow-md transition-shadow" />
-          
+          <div className="hidden md:block">
+            <p className="text-xs font-semibold text-gray-800">Rahul Kapoor</p>
+            <p className="text-[10px] text-gray-400">Super Admin</p>
+          </div>
+          <ChevronDown size={12} className="text-gray-400" />
         </div>
       </div>
-    </header>);
-
+    </header>
+  );
 }
